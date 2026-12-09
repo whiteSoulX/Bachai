@@ -1,19 +1,39 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { findCity } from '../data/cities'
 import { mealForHour } from '../lib/food'
 import { useLang } from '../lib/i18n'
+import { useInstallPrompt } from '../lib/install'
 import { useRecent } from '../lib/saved'
 import { useStored } from '../lib/storage'
+
+const POPULAR = ['coxsbazar', 'sylhet', 'chattogram', 'sreemangal', 'barishal']
 
 export default function Home() {
   const { t, pick, lang } = useLang()
   const { recent } = useRecent()
   const [lastArea] = useStored('bachai.lastArea', 'dhanmondi')
+  const [welcomed, setWelcomed] = useStored('bachai.welcomed', false)
   const [meal] = useState(() => mealForHour(new Date().getHours()))
+  const { canInstall, install } = useInstallPrompt()
 
   return (
     <div className="home">
       <p className="tagline">{t('tagline')}</p>
+
+      {!welcomed && (
+        <section className="welcome" aria-labelledby="welcome-title">
+          <h2 id="welcome-title">{t('welcomeTitle')}</h2>
+          <ol>
+            <li>{t('welcome1')}</li>
+            <li>{t('welcome2')}</li>
+            <li>{t('welcome3')}</li>
+          </ol>
+          <button type="button" className="btn" onClick={() => setWelcomed(true)}>
+            {t('gotIt')}
+          </button>
+        </section>
+      )}
 
       <Link to="/travel" className="ask ask-travel">
         <span className="ask-q">কিভাবে যাবো?</span>
@@ -32,6 +52,20 @@ export default function Home() {
         <span className="decide-meal">{t(meal)}</span>
       </Link>
 
+      <section className="popular" aria-labelledby="popular-title">
+        <h2 id="popular-title">{t('popular')}</h2>
+        <div className="chips chips-scroll">
+          {POPULAR.map((id) => {
+            const c = findCity(id)
+            return c ? (
+              <Link key={id} to={`/travel?to=${id}`} className="pill">
+                {pick(c.name)}
+              </Link>
+            ) : null
+          })}
+        </div>
+      </section>
+
       {recent.length > 0 && (
         <section className="recent">
           <h2>{t('recent')}</h2>
@@ -42,6 +76,18 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {canInstall && (
+        <section className="install">
+          <div>
+            <p className="install-title">{t('install')}</p>
+            <p className="soft small">{t('installHint')}</p>
+          </div>
+          <button type="button" className="btn" onClick={install}>
+            {t('installBtn')}
+          </button>
         </section>
       )}
     </div>

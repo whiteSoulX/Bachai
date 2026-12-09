@@ -5,14 +5,16 @@ interface SegmentedProps<T extends string> {
   value: T
   options: { value: T; label: string }[]
   onChange: (v: T) => void
+  /** One swipeable row instead of wrapping lines (saves height on phones). */
+  scroll?: boolean
 }
 
 /** A row of mutually exclusive choices (radio buttons styled as chips). */
-export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, value, options, onChange, scroll }: SegmentedProps<T>) {
   return (
     <fieldset className="field">
       <legend>{label}</legend>
-      <div className="chips">
+      <div className={`chips${scroll ? ' chips-scroll' : ''}`}>
         {options.map((o) => (
           <label key={o.value} className="chip">
             <input
@@ -52,6 +54,47 @@ export function Field({ label, htmlFor, children }: { label: string; htmlFor: st
         {label}
       </label>
       {children}
+    </div>
+  )
+}
+
+interface StepperProps {
+  label: string
+  value: number
+  display: string
+  min: number
+  max: number
+  lessLabel: string
+  moreLabel: string
+  onChange: (v: number) => void
+}
+
+/** − value + control for small counts such as the number of travellers. */
+export function Stepper({ label, value, display, min, max, lessLabel, moreLabel, onChange }: StepperProps) {
+  return (
+    <div className="field">
+      <span className="field-label" id={`${label}-label`}>
+        {label}
+      </span>
+      <div className="stepper" role="group" aria-labelledby={`${label}-label`}>
+        <button
+          type="button"
+          aria-label={lessLabel}
+          disabled={value <= min}
+          onClick={() => onChange(Math.max(min, value - 1))}
+        >
+          −
+        </button>
+        <output aria-live="polite">{display}</output>
+        <button
+          type="button"
+          aria-label={moreLabel}
+          disabled={value >= max}
+          onClick={() => onChange(Math.min(max, value + 1))}
+        >
+          +
+        </button>
+      </div>
     </div>
   )
 }

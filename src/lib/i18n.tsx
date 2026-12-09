@@ -114,6 +114,23 @@ const STRINGS = {
   perPerson: { en: 'per person', bn: 'জনপ্রতি' },
   forGroup: { en: 'total', bn: 'মোট' },
   recent: { en: 'Recent', bn: 'সাম্প্রতিক' },
+  pickDestination: { en: 'Where are you going from Dhaka?', bn: 'ঢাকা থেকে কোথায় যাবেন?' },
+  change: { en: 'Change', bn: 'বদলান' },
+  yourOptions: { en: 'Your options', bn: 'আপনার বিকল্পগুলো' },
+  moreOptions: { en: 'Budget', bn: 'বাজেট' },
+  popular: { en: 'Popular trips', bn: 'জনপ্রিয় যাত্রা' },
+  km: { en: 'km', bn: 'কিমি' },
+  install: { en: 'Install Bachai on your phone', bn: 'ফোনে বাছাই ইনস্টল করুন' },
+  installHint: { en: 'Opens like an app and works offline.', bn: 'অ্যাপের মতো খুলবে, ইন্টারনেট ছাড়াও চলবে।' },
+  installBtn: { en: 'Install', bn: 'ইনস্টল' },
+  welcomeTitle: { en: 'How Bachai works', bn: 'বাছাই যেভাবে কাজ করে' },
+  welcome1: { en: 'Tell it where you are going or what you want to eat.', bn: 'কোথায় যাবেন বা কী খেতে চান, জানান।' },
+  welcome2: { en: 'It compares every option in taka, time and safety or health.', bn: 'প্রতিটি বিকল্প টাকা, সময় ও নিরাপত্তা বা স্বাস্থ্যে তুলনা করে।' },
+  welcome3: { en: 'You get one clear pick and the reason for it.', bn: 'একটি স্পষ্ট পছন্দ আর তার কারণ পাবেন।' },
+  gotIt: { en: 'Got it', bn: 'বুঝেছি' },
+  less: { en: 'Fewer', bn: 'কমান' },
+  more: { en: 'More', bn: 'বাড়ান' },
+  quickBudget: { en: 'Quick budget', bn: 'দ্রুত বাজেট' },
 } satisfies Record<string, Text>
 
 export type StringKey = keyof typeof STRINGS

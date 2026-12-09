@@ -103,8 +103,8 @@ export default function Food() {
       <h1 className="question">কী খাবো?</h1>
       {lang === 'en' && <p className="question-latin">{t('askFood')}</p>}
 
-      <form className="panel" onSubmit={(e) => e.preventDefault()}>
-        <div className="row-2">
+      <form className="panel panel-compact" onSubmit={(e) => e.preventDefault()}>
+        <div className="row-stack">
           <Field label={t('area')} htmlFor="area">
             <select id="area" className="input" value={area.id} onChange={(e) => update('area', e.target.value)}>
               {AREAS.map((a) => (
@@ -125,9 +125,17 @@ export default function Food() {
               value={budget}
               onChange={(e) => update('budget', e.target.value)}
             />
+            <div className="quick" role="group" aria-label={t('quickBudget')}>
+              {[100, 200, 300, 500].map((b) => (
+                <button key={b} type="button" aria-pressed={budget === b} onClick={() => update('budget', String(b))}>
+                  ৳{num(b, lang)}
+                </button>
+              ))}
+            </div>
           </Field>
         </div>
         <Segmented
+          scroll
           label={t('meal')}
           value={meal}
           onChange={(v) => update('meal', v)}
@@ -135,7 +143,7 @@ export default function Food() {
         />
         <fieldset className="field">
           <legend>{t('prefs')}</legend>
-          <div className="chips">
+          <div className="chips chips-scroll">
             {PREF_KEYS.map((k) => (
               <ToggleChip key={k} checked={prefs[k]} onChange={(on) => setPref(k, on)}>
                 {t(k)}
@@ -144,6 +152,7 @@ export default function Food() {
           </div>
         </fieldset>
         <Segmented
+          scroll
           label={t('priority')}
           value={preset}
           onChange={(v) => update('preset', v)}

@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CITIES, findCity } from '../data/cities'
-import { Field, Segmented } from '../components/Controls'
-import { BookmarkIcon, HideIcon, ModeIcon, PhoneIcon, PinIcon, ShareIcon } from '../components/Icons'
+import { Field, Segmented, Stepper } from '../components/Controls'
+import {
+  BoatIcon,
+  BookmarkIcon,
+  BusIcon,
+  HideIcon,
+  ModeIcon,
+  PhoneIcon,
+  PinIcon,
+  PlaneIcon,
+  ShareIcon,
+  TrainIcon,
+} from '../components/Icons'
 import { Ticket, WhyBars } from '../components/Ticket'
 import { explainTravel } from '../lib/explain'
 import { hoursRange, num, takaRange, useLang, type StringKey } from '../lib/i18n'
@@ -52,6 +63,11 @@ export default function Travel() {
     setParams(next, { replace: true })
   }
 
+  const chooseCity = (id: string) => {
+    update('to', id)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const result = useMemo(() => {
     if (!city) return null
     const all = travelOptions(city, people, time, month)
@@ -98,68 +114,88 @@ export default function Travel() {
       <h1 className="question">কিভাবে যাবো?</h1>
       {lang === 'en' && <p className="question-latin">{t('askTravel')}</p>}
 
-      <form className="panel" onSubmit={(e) => e.preventDefault()}>
-        <div className="row-2">
-          <Field label={t('from')} htmlFor="from">
-            <input id="from" value={t('dhaka')} readOnly className="input" />
-          </Field>
-          <Field label={t('to')} htmlFor="to">
-            <select id="to" className="input" value={cityId} onChange={(e) => update('to', e.target.value)}>
-              <option value="">…</option>
-              {CITIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {pick(c.name)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="row-2">
-          <Field label={t('people')} htmlFor="people">
-            <select id="people" className="input" value={people} onChange={(e) => update('people', e.target.value)}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {num(n, lang)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('budgetTotal')} htmlFor="budget">
-            <input
-              id="budget"
-              className="input"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              step={50}
-              placeholder="৳"
-              value={budget || ''}
-              onChange={(e) => update('budget', e.target.value)}
-            />
-          </Field>
-        </div>
-        <Segmented
-          label={t('when')}
-          value={time}
-          onChange={(v) => update('time', v)}
-          options={TIMES.map((v) => ({ value: v, label: t(v) }))}
-        />
-        <Segmented
-          label={t('priority')}
-          value={preset}
-          onChange={(v) => update('preset', v)}
-          options={PRESETS.map((v) => ({ value: v, label: t(v) }))}
-        />
-      </form>
+      {!city && (
+        <section aria-labelledby="pick-title">
+          <p id="pick-title" className="step-hint">
+            {t('pickDestination')}
+          </p>
+          <div className="city-grid">
+            {CITIES.map((c) => (
+              <button key={c.id} type="button" className="city-card" onClick={() => chooseCity(c.id)}>
+                <span className="city-name">{pick(c.name)}</span>
+                <span className="city-meta">
+                  {num(c.roadKm, lang)} {t('km')}
+                </span>
+                <span className="city-modes" aria-hidden="true">
+                  <BusIcon />
+                  {c.train && <TrainIcon />}
+                  {c.launch && <BoatIcon />}
+                  {c.flight && <PlaneIcon />}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
-      {!city && <p className="empty">{t('chooseCity')}</p>}
+      {city && (
+        <form className="panel panel-compact" onSubmit={(e) => e.preventDefault()}>
+          <div className="route-bar">
+            <p className="route-ends">
+              <span>{t('dhaka')}</span>
+              <span className="route-line" aria-hidden="true" />
+              <strong>{pick(city.name)}</strong>
+            </p>
+            <button type="button" className="textbtn" onClick={() => chooseCity('')}>
+              {t('change')}
+            </button>
+          </div>
+          <div className="row-2">
+            <Stepper
+              label={t('people')}
+              value={people}
+              display={num(people, lang)}
+              min={1}
+              max={6}
+              lessLabel={t('less')}
+              moreLabel={t('more')}
+              onChange={(n) => update('people', String(n))}
+            />
+            <Field label={t('budgetTotal')} htmlFor="budget">
+              <input
+                id="budget"
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={50}
+                placeholder="৳"
+                value={budget || ''}
+                onChange={(e) => update('budget', e.target.value)}
+              />
+            </Field>
+          </div>
+          <Segmented
+            scroll
+            label={t('when')}
+            value={time}
+            onChange={(v) => update('time', v)}
+            options={TIMES.map((v) => ({ value: v, label: t(v) }))}
+          />
+          <Segmented
+            scroll
+            label={t('priority')}
+            value={preset}
+            onChange={(v) => update('preset', v)}
+            options={PRESETS.map((v) => ({ value: v, label: t(v) }))}
+          />
+        </form>
+      )}
 
       {city && result && (
         <section className="results" aria-live="polite">
           <div className="results-head">
-            <h2>
-              {t('dhaka')} – {pick(city.name)}
-            </h2>
+            <h2>{t('yourOptions')}</h2>
             <button type="button" className="textbtn" onClick={onShare}>
               <ShareIcon /> {t('share')}
             </button>
