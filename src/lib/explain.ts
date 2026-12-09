@@ -1,0 +1,100 @@
+// Template explanations for the best pick. Phase 3 replaces these with
+// Claude-written reasons, keeping these templates as the fallback.
+
+import type { Scored } from './scoring'
+import { digits, hoursRange, taka, takaRange, type Lang } from './i18n'
+import {
+  mid,
+  travelReasonFactor,
+  type TravelFactor,
+  type TravelOption,
+  type TravelPreset,
+} from './travel'
+import type { FoodFactor, FoodOption } from './food'
+
+const TRAVEL_PHRASE: Record<TravelFactor, { en: string; bn: string }> = {
+  cost: { en: 'gives the best value', bn: 'খরচের তুলনায় সবচেয়ে ভালো' },
+  time: { en: 'gets you there fastest', bn: 'সবচেয়ে কম সময়ে পৌঁছে দেয়' },
+  safety: { en: 'has the lowest safety concern', bn: 'নিরাপত্তায় সবচেয়ে এগিয়ে' },
+  comfort: { en: 'is the most comfortable', bn: 'সবচেয়ে আরামদায়ক' },
+}
+
+function hoursDiff(h: number, lang: Lang): string {
+  const rounded = Math.max(0.5, Math.round(h * 2) / 2)
+  const s = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+  return lang === 'bn' ? `${digits(s, lang)} ঘণ্টা` : `${s} h`
+}
+
+export function explainTravel(
+  ranked: Scored<TravelOption, TravelFactor>[],
+  preset: TravelPreset,
+  lang: Lang,
+): string {
+  if (ranked.length === 0) return ''
+  const pick = ranked[0]
+  const p = pick.item
+  const name = p.name[lang]
+  const phrase = TRAVEL_PHRASE[travelReasonFactor(pick, preset)][lang]
+  const head =
+    lang === 'bn'
+      ? `${name} ${phrase}: ${takaRange(p.fare, lang)}, দরজা থেকে দরজা ${hoursRange(p.hours, lang)}।`
+      : `${name} ${phrase}: ${takaRange(p.fare, lang)}, ${hoursRange(p.hours, lang)} door to door.`
+
+  const others = ranked.slice(1).map((r) => r.item)
+  if (others.length === 0) return head
+
+  const cheapest = others.reduce((a, b) => (mid(b.fare) < mid(a.fare) ? b : a))
+  const fastest = others.reduce((a, b) => (mid(b.hours) < mid(a.hours) ? b : a))
+
+  if (mid(cheapest.fare) < mid(p.fare)) {
+    const saving = taka(mid(p.fare) - mid(cheapest.fare), lang)
+    const slower = mid(cheapest.hours) - mid(p.hours)
+    if (slower >= 0.5) {
+      return lang === 'bn'
+        ? `${head} ${cheapest.name.bn} প্রায় ${saving} সস্তা, তবে ${hoursDiff(slower, lang)} বেশি লাগে।`
+        : `${head} ${cheapest.name.en} is about ${saving} cheaper but takes ${hoursDiff(slower, lang)} longer.`
+    }
+    return lang === 'bn'
+      ? `${head} ${cheapest.name.bn} প্রায় ${saving} সস্তা, তবে আরাম বা নিরাপত্তায় পিছিয়ে।`
+      : `${head} ${cheapest.name.en} is about ${saving} cheaper but scores lower on comfort or safety.`
+  }
+
+  if (mid(fastest.hours) < mid(p.hours) - 0.5) {
+    const extra = taka(mid(fastest.fare) - mid(p.fare), lang)
+    const faster = mid(p.hours) - mid(fastest.hours)
+    return lang === 'bn'
+      ? `${head} ${fastest.name.bn} ${hoursDiff(faster, lang)} দ্রুত, তবে প্রায় ${extra} বেশি খরচ।`
+      : `${head} ${fastest.name.en} is ${hoursDiff(faster, lang)} faster but costs about ${extra} more.`
+  }
+  return head
+}
+
+export function explainFood(ranked: Scored<FoodOption, FoodFactor>[], lang: Lang): string {
+  if (ranked.length === 0) return ''
+  const p = ranked[0].item
+  const head =
+    lang === 'bn'
+      ? `${p.dish.name.bn}: জনপ্রতি ${takaRange(p.dish.price, lang)}, স্বাস্থ্য গ্রেড ${p.grade}।`
+      : `${p.dish.name.en}: ${takaRange(p.dish.price, lang)} per person, health grade ${p.grade}.`
+
+  const others = ranked.slice(1).map((r) => r.item)
+  if (others.length === 0) return head
+  const priceMid = (o: FoodOption) => (o.dish.price[0] + o.dish.price[1]) / 2
+
+  const cheapest = others.reduce((a, b) => (priceMid(b) < priceMid(a) ? b : a))
+  if (priceMid(cheapest) < priceMid(p) && cheapest.points < p.points) {
+    const diff = taka(priceMid(p) - priceMid(cheapest), lang)
+    return lang === 'bn'
+      ? `${head} ${cheapest.dish.name.bn} ${diff} কম, তবে গ্রেড ${cheapest.grade}।`
+      : `${head} ${cheapest.dish.name.en} costs ${diff} less but grades ${cheapest.grade}.`
+  }
+
+  const healthiest = others.reduce((a, b) => (b.points > a.points ? b : a))
+  if (healthiest.points > p.points) {
+    const diff = taka(priceMid(healthiest) - priceMid(p), lang)
+    return lang === 'bn'
+      ? `${head} ${healthiest.dish.name.bn} গ্রেড ${healthiest.grade}, তবে প্রায় ${diff} বেশি।`
+      : `${head} ${healthiest.dish.name.en} grades ${healthiest.grade} for about ${diff} more.`
+  }
+  return head
+}
