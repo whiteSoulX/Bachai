@@ -13,7 +13,7 @@ export function useSaved() {
   return { items, isSaved, toggle, remove }
 }
 
-export function useHidden(key: 'modes' | 'dishes') {
+export function useHidden(key: 'modes' | 'cityModes' | 'dishes') {
   const [hidden, setHidden] = useStored<string[]>(`bachai.hidden.${key}`, [])
   const hide = (id: string) => setHidden((prev) => (prev.includes(id) ? prev : [...prev, id]))
   const clear = () => setHidden([])

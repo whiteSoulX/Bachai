@@ -1168,3 +1168,107 @@ select {
     color: #fff;
   }
 }
+
+/* ---------- City trips ---------- */
+
+.scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 10px 0 4px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+}
+
+.scope button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 600;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.scope button[aria-pressed='true'] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.fromto {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 8px;
+}
+
+.swapbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 46px;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--green);
+  cursor: pointer;
+}
+
+.swapbtn svg {
+  transform: rotate(90deg);
+}
+
+.swapbtn:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A Metro trip shown as its legs, joined by a dashed line. */
+.legs {
+  list-style: none;
+  margin: 8px 0 6px;
+  padding: 0;
+  position: relative;
+}
+
+.legs::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 2px dashed var(--line);
+}
+
+.leg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 3px 0;
+  font-size: 14.5px;
+}
+
+.leg-icon {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+}
+
+.leg-metro .leg-icon {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.leg-metro span {
+  font-weight: 600;
+}

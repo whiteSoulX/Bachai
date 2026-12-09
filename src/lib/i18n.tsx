@@ -32,12 +32,21 @@ export function hoursRange(r: [number, number], lang: Lang): string {
   return (r[0] === r[1] ? f(r[0]) : `${f(r[0])}–${f(r[1])}`) + unit
 }
 
+/** "35–50 min", or hours once a trip can pass two hours. Rounded to 5 minutes. */
+export function minutesRange(r: [number, number], lang: Lang): string {
+  if (r[1] >= 120) return hoursRange([r[0] / 60, r[1] / 60], lang)
+  const f = (m: number) => digits(String(Math.max(5, Math.round(m / 5) * 5)), lang)
+  const lo = f(r[0])
+  const hi = f(r[1])
+  return `${lo === hi ? lo : `${lo}–${hi}`}${lang === 'bn' ? ' মিনিট' : ' min'}`
+}
+
 const STRINGS = {
   appName: { en: 'Bachai', bn: 'বাছাই' },
   tagline: { en: 'Compare, then choose', bn: 'তুলনা করুন, তারপর বাছাই করুন' },
   askTravel: { en: 'How should I get there?', bn: 'কিভাবে যাবো?' },
   askFood: { en: 'What should I eat?', bn: 'কী খাবো?' },
-  travelHint: { en: 'Bus, train, launch or flight from Dhaka, compared in taka', bn: 'ঢাকা থেকে বাস, ট্রেন, লঞ্চ বা বিমান, টাকায় তুলনা' },
+  travelHint: { en: 'Across Dhaka or to another city, every option compared in taka', bn: 'ঢাকার ভেতরে বা অন্য শহরে, সব উপায় টাকায় তুলনা' },
   foodHint: { en: 'Dishes that fit your budget, with a health grade', bn: 'বাজেটের মধ্যে খাবার, স্বাস্থ্য গ্রেডসহ' },
   decideLunch: { en: 'Decide my meal now', bn: 'এখনই খাবার বাছাই করুন' },
   navHome: { en: 'Home', bn: 'হোম' },
@@ -101,6 +110,7 @@ const STRINGS = {
   showHidden: { en: 'Show hidden', bn: 'লুকানো দেখান' },
   share: { en: 'Share', bn: 'শেয়ার' },
   copied: { en: 'Link copied', bn: 'লিংক কপি হয়েছে' },
+  shareFailed: { en: "Couldn't share. Copy the address from the browser bar.", bn: 'শেয়ার করা যায়নি। ব্রাউজারের ঠিকানা কপি করুন।' },
   directions: { en: 'Directions', bn: 'পথনির্দেশ' },
   findNearby: { en: 'Find nearby', bn: 'কাছাকাছি খুঁজুন' },
   chooseCity: { en: 'Choose a destination to compare ways to get there.', bn: 'কোথায় যাবেন বেছে নিন, যাওয়ার উপায়গুলো তুলনা দেখাবে।' },
@@ -117,6 +127,18 @@ const STRINGS = {
   pickDestination: { en: 'Where are you going from Dhaka?', bn: 'ঢাকা থেকে কোথায় যাবেন?' },
   change: { en: 'Change', bn: 'বদলান' },
   yourOptions: { en: 'Your options', bn: 'আপনার বিকল্পগুলো' },
+  withinDhaka: { en: 'Within Dhaka', bn: 'ঢাকার ভেতরে' },
+  outsideDhaka: { en: 'To another city', bn: 'ঢাকার বাইরে' },
+  tripType: { en: 'Trip type', bn: 'যাত্রার ধরন' },
+  swap: { en: 'Swap From and To', bn: 'কোথা থেকে ও কোথায় অদলবদল' },
+  sameArea: { en: 'Choose two different areas.', bn: 'দুটি আলাদা এলাকা বেছে নিন।' },
+  chooseArea: { en: 'Choose where you are going.', bn: 'কোথায় যাবেন বেছে নিন।' },
+  rushHour: { en: 'Rush hour', bn: 'ভিড়ের সময়' },
+  normalHours: { en: 'Normal hours', bn: 'স্বাভাবিক সময়' },
+  lateNight: { en: 'Night', bn: 'রাত' },
+  stops: { en: 'stops', bn: 'স্টেশন' },
+  metroNight: { en: 'Metro Rail is not shown at night because it stops running in the late evening.', bn: 'রাতে মেট্রো রেল দেখানো হয়নি, কারণ সন্ধ্যার পর শেষ ট্রেন চলে যায়।' },
+  areaNote: { en: 'Distances are measured between area centres; your exact address can add a few minutes.', bn: 'দূরত্ব এলাকার কেন্দ্র থেকে মাপা; আপনার ঠিকানা অনুযায়ী কয়েক মিনিট বেশি লাগতে পারে।' },
   moreOptions: { en: 'Budget', bn: 'বাজেট' },
   popular: { en: 'Popular trips', bn: 'জনপ্রিয় যাত্রা' },
   km: { en: 'km', bn: 'কিমি' },

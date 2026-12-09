@@ -1,8 +1,9 @@
 # Bachai — project rules
 
 ## What this is
-A web app (installable PWA) for Bangladesh that compares travel options from Dhaka and everyday
-dishes on cost (BDT), time, safety or health, and comfort, then recommends one and says why.
+A web app (installable PWA) for Bangladesh that compares trips within Dhaka, trips from Dhaka to
+other cities, and everyday dishes on cost (BDT), time, safety or health, and comfort, then
+recommends one and says why.
 Phase 1 runs entirely in the browser on GitHub Pages. Later phases add Supabase (Phase 2),
 Claude-written reasons via a Supabase Edge Function (Phase 3) and an Android app with Capacitor
 and AdMob (Phase 4).
@@ -17,6 +18,8 @@ and AdMob (Phase 4).
 - Ranking is deterministic code in src/lib/scoring.ts. Any AI added later may only explain a pick
   that the code made; it must never invent a price, time or grade shown on screen.
 - Every price or fare carries `source` ('estimate' or 'checked'). Estimates are labelled in the UI.
+- Published government rates (CNG meter, city bus per km, Metro Rail per km) live in src/lib/city.ts
+  with their tests; update both together when a rate changes.
 - Money is BDT. Show Bangla digits when the language is Bangla (see src/lib/i18n.tsx).
 - Safety notes describe the trip (mode, time of day, season). Never label an area or a group of
   people as dangerous.

@@ -103,29 +103,5 @@ export const DISHES: Dish[] = [
   d('sugarcane', 'Sugarcane juice', 'আখের রস', ['snacks'], [20, 50], ['sugar', 'sweet', 'vegetarian'], 'sugarcane juice'),
 ]
 
-export interface Area {
-  id: string
-  name: Text
-}
-
-export const AREAS: Area[] = [
-  { id: 'dhanmondi', name: { en: 'Dhanmondi', bn: 'ধানমন্ডি' } },
-  { id: 'mirpur', name: { en: 'Mirpur', bn: 'মিরপুর' } },
-  { id: 'uttara', name: { en: 'Uttara', bn: 'উত্তরা' } },
-  { id: 'gulshan', name: { en: 'Gulshan', bn: 'গুলশান' } },
-  { id: 'banani', name: { en: 'Banani', bn: 'বনানী' } },
-  { id: 'mohammadpur', name: { en: 'Mohammadpur', bn: 'মোহাম্মদপুর' } },
-  { id: 'bashundhara', name: { en: 'Bashundhara', bn: 'বসুন্ধরা' } },
-  { id: 'motijheel', name: { en: 'Motijheel', bn: 'মতিঝিল' } },
-  { id: 'farmgate', name: { en: 'Farmgate', bn: 'ফার্মগেট' } },
-  { id: 'old_dhaka', name: { en: 'Old Dhaka', bn: 'পুরান ঢাকা' } },
-  { id: 'badda', name: { en: 'Badda', bn: 'বাড্ডা' } },
-  { id: 'khilgaon', name: { en: 'Khilgaon', bn: 'খিলগাঁও' } },
-  { id: 'shahbagh', name: { en: 'Shahbagh', bn: 'শাহবাগ' } },
-  { id: 'tejgaon', name: { en: 'Tejgaon', bn: 'তেজগাঁও' } },
-  { id: 'mohakhali', name: { en: 'Mohakhali', bn: 'মহাখালী' } },
-]
-
-export function findArea(id: string | null | undefined): Area | undefined {
-  return AREAS.find((a) => a.id === id)
-}
+// Areas live in dhaka.ts so city trips and Food share one list.
+export { AREAS, findArea, type Area } from './dhaka'

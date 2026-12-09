@@ -9,6 +9,8 @@ const COPY = {
     how: 'Each option gets a score from 0 to 1 on every factor, compared with the other options on screen. Your priority (Balanced, Cheapest, Fastest, Safest or Healthiest) sets how much each factor counts. The ranking is plain arithmetic, so the same search always gives the same answer.',
     dataTitle: 'Where the numbers come from',
     data: 'This first version uses estimated fares, travel times and dish prices, and every one is labelled as an estimate. Checked prices from operators, menus and user reports arrive in the next phase.',
+    cityTitle: 'Trips within Dhaka',
+    city: 'Three fares follow published government rates: CNG meters (Tk 40 for the first 2 km, Tk 12 per km after, Tk 2 per minute of waiting), city buses (Tk 2.70 per km, minimum Tk 10) and Metro Rail (Tk 5 per km, Tk 20 to Tk 100). CNG drivers often ask more than the meter, so Bachai shows the meter fare as the low end. Rickshaw and ride-share prices, and travel times in rush hour, normal hours and at night, are estimates. Distances are measured between area centres.',
     healthTitle: 'Health grades',
     health: 'Grades from A to E come from simple rules: points for vegetables, fruit, lentils and protein; points off for deep-frying, sugar, white flour and red meat. They are general nutrition information, not medical advice.',
     safetyTitle: 'Safety notes',
@@ -24,6 +26,8 @@ const COPY = {
     how: 'স্ক্রিনের অন্য বিকল্পগুলোর তুলনায় প্রতিটি বিকল্প প্রতিটি বিষয়ে ০ থেকে ১ পর্যন্ত নম্বর পায়। আপনার অগ্রাধিকার (ভারসাম্য, সবচেয়ে সস্তা, দ্রুত, নিরাপদ বা স্বাস্থ্যকর) ঠিক করে কোন বিষয়ের গুরুত্ব কতটা। হিসাবটি সরল অঙ্ক, তাই একই খোঁজে সবসময় একই উত্তর আসে।',
     dataTitle: 'সংখ্যাগুলো কোথা থেকে',
     data: 'এই প্রথম সংস্করণে ভাড়া, যাত্রার সময় ও খাবারের দাম আনুমানিক, এবং প্রতিটিতে “আনুমানিক” লেখা আছে। অপারেটর, মেন্যু ও ব্যবহারকারীদের থেকে যাচাই করা দাম পরের ধাপে আসবে।',
+    cityTitle: 'ঢাকার ভেতরের যাত্রা',
+    city: 'তিনটি ভাড়া সরকারি হার মেনে হিসাব করা: সিএনজি মিটার (প্রথম ২ কিমি ৪০ টাকা, এরপর প্রতি কিমি ১২ টাকা, অপেক্ষার প্রতি মিনিট ২ টাকা), সিটি বাস (প্রতি কিমি ২.৭০ টাকা, সর্বনিম্ন ১০ টাকা) এবং মেট্রো রেল (প্রতি কিমি ৫ টাকা, ২০ থেকে ১০০ টাকা)। সিএনজি চালকেরা প্রায়ই মিটারের চেয়ে বেশি চান, তাই বাছাই মিটার ভাড়াকে নিচের সীমা হিসেবে দেখায়। রিকশা ও রাইড শেয়ারের দাম এবং ভিড়ের সময়, স্বাভাবিক সময় ও রাতের যাত্রার সময় আনুমানিক। দূরত্ব এলাকার কেন্দ্র থেকে মাপা।',
     healthTitle: 'স্বাস্থ্য গ্রেড',
     health: 'A থেকে E গ্রেড সহজ নিয়মে আসে: সবজি, ফল, ডাল ও প্রোটিনে নম্বর বাড়ে; ডুবো তেলে ভাজা, চিনি, ময়দা ও লাল মাংসে নম্বর কমে। এটি সাধারণ পুষ্টি তথ্য, চিকিৎসা পরামর্শ নয়।',
     safetyTitle: 'নিরাপত্তা তথ্য',
@@ -45,6 +49,8 @@ export default function About() {
       <p>{c.how}</p>
       <h2>{c.dataTitle}</h2>
       <p>{c.data}</p>
+      <h2>{c.cityTitle}</h2>
+      <p>{c.city}</p>
       <h2>{c.healthTitle}</h2>
       <p>{c.health}</p>
       <h2>{c.safetyTitle}</h2>

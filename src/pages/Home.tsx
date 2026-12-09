@@ -1,13 +1,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { findCity } from '../data/cities'
+import { findArea } from '../data/dhaka'
 import { mealForHour } from '../lib/food'
 import { useLang } from '../lib/i18n'
 import { useInstallPrompt } from '../lib/install'
 import { useRecent } from '../lib/saved'
 import { useStored } from '../lib/storage'
 
-const POPULAR = ['coxsbazar', 'sylhet', 'chattogram', 'sreemangal', 'barishal']
+const POPULAR_CITY: [string, string][] = [
+  ['mohammadpur', 'uttara'],
+  ['mirpur', 'motijheel'],
+  ['dhanmondi', 'gulshan'],
+]
+const POPULAR = ['coxsbazar', 'sylhet', 'chattogram', 'sreemangal']
 
 export default function Home() {
   const { t, pick, lang } = useLang()
@@ -55,6 +61,15 @@ export default function Home() {
       <section className="popular" aria-labelledby="popular-title">
         <h2 id="popular-title">{t('popular')}</h2>
         <div className="chips chips-scroll">
+          {POPULAR_CITY.map(([a, b]) => {
+            const x = findArea(a)
+            const y = findArea(b)
+            return x && y ? (
+              <Link key={`${a}-${b}`} to={`/travel?scope=city&from=${a}&dest=${b}`} className="pill">
+                {pick(x.name)} – {pick(y.name)}
+              </Link>
+            ) : null
+          })}
           {POPULAR.map((id) => {
             const c = findCity(id)
             return c ? (

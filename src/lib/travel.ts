@@ -45,7 +45,7 @@ const ACCESS_HOURS: Record<ModeId, number> = {
   launch_cabin: 1,
 }
 
-const SAFETY_VALUE: Record<SafetyLevel, number> = { low: 1, medium: 0.6, high: 0.2 }
+export const SAFETY_VALUE: Record<SafetyLevel, number> = { low: 1, medium: 0.6, high: 0.2 }
 
 const round10 = (n: number) => Math.round(n / 10) * 10
 

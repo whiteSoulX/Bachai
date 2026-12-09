@@ -96,6 +96,7 @@ export default function Food() {
     const text = explainFood(result.ranked, lang)
     const outcome = await shareLink(`${t('appName')}: ${pick(area.name)}`, text, `/food?${query}`)
     if (outcome === 'copied') flash(t('copied'))
+    if (outcome === 'failed') flash(t('shareFailed'))
   }
 
   return (

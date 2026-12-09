@@ -2,21 +2,42 @@
 // Claude-written reasons, keeping these templates as the fallback.
 
 import type { Scored } from './scoring'
-import { digits, hoursRange, taka, takaRange, type Lang } from './i18n'
+import { digits, hoursRange, minutesRange, taka, takaRange, type Lang } from './i18n'
 import {
   mid,
-  travelReasonFactor,
+  TRAVEL_PRESETS,
   type TravelFactor,
   type TravelOption,
   type TravelPreset,
 } from './travel'
 import type { FoodFactor, FoodOption } from './food'
+import { CITY_PRESETS, midOf, type CityOption } from './city'
 
 const TRAVEL_PHRASE: Record<TravelFactor, { en: string; bn: string }> = {
   cost: { en: 'gives the best value', bn: 'খরচের তুলনায় সবচেয়ে ভালো' },
   time: { en: 'gets you there fastest', bn: 'সবচেয়ে কম সময়ে পৌঁছে দেয়' },
   safety: { en: 'has the lowest safety concern', bn: 'নিরাপত্তায় সবচেয়ে এগিয়ে' },
   comfort: { en: 'is the most comfortable', bn: 'সবচেয়ে আরামদায়ক' },
+}
+
+const BALANCE_PHRASE = {
+  en: 'gives the best balance of cost, time and safety',
+  bn: 'খরচ, সময় ও নিরাপত্তার সেরা ভারসাম্য দেয়',
+}
+
+/**
+ * Say "fastest" or "best value" only when the pick really is the best on that
+ * factor; otherwise describe it as the best balance.
+ */
+function reasonPhrase(
+  factors: Record<TravelFactor, number>,
+  weights: Record<TravelFactor, number>,
+  lang: Lang,
+): string {
+  const best = (Object.keys(factors) as TravelFactor[]).filter((f) => factors[f] >= 0.999)
+  if (best.length === 0) return BALANCE_PHRASE[lang]
+  const f = best.reduce((a, b) => ((weights[b] ?? 0) > (weights[a] ?? 0) ? b : a))
+  return TRAVEL_PHRASE[f][lang]
 }
 
 function hoursDiff(h: number, lang: Lang): string {
@@ -34,7 +55,7 @@ export function explainTravel(
   const pick = ranked[0]
   const p = pick.item
   const name = p.name[lang]
-  const phrase = TRAVEL_PHRASE[travelReasonFactor(pick, preset)][lang]
+  const phrase = reasonPhrase(pick.factors, TRAVEL_PRESETS[preset], lang)
   const head =
     lang === 'bn'
       ? `${name} ${phrase}: ${takaRange(p.fare, lang)}, দরজা থেকে দরজা ${hoursRange(p.hours, lang)}।`
@@ -95,6 +116,56 @@ export function explainFood(ranked: Scored<FoodOption, FoodFactor>[], lang: Lang
     return lang === 'bn'
       ? `${head} ${healthiest.dish.name.bn} গ্রেড ${healthiest.grade}, তবে প্রায় ${diff} বেশি।`
       : `${head} ${healthiest.dish.name.en} grades ${healthiest.grade} for about ${diff} more.`
+  }
+  return head
+}
+
+// ---------- City trips ----------
+
+
+function minutesDiff(m: number, lang: Lang): string {
+  return minutesRange([m, m], lang)
+}
+
+export function explainCity(
+  ranked: Scored<CityOption, TravelFactor>[],
+  preset: TravelPreset,
+  lang: Lang,
+): string {
+  if (ranked.length === 0) return ''
+  const pick = ranked[0]
+  const p = pick.item
+  const phrase = reasonPhrase(pick.factors, CITY_PRESETS[preset], lang)
+  const cost = p.fare[1] === 0 ? (lang === 'bn' ? 'বিনা খরচে' : 'free') : takaRange(p.fare, lang)
+  const head =
+    lang === 'bn'
+      ? `${p.name.bn} ${phrase}: ${cost}, দরজা থেকে দরজা ${minutesRange(p.minutes, lang)}।`
+      : `${p.name.en} ${phrase}: ${cost}, ${minutesRange(p.minutes, lang)} door to door.`
+
+  const others = ranked.slice(1).map((r) => r.item)
+  if (others.length === 0) return head
+  const cheapest = others.reduce((a, b) => (midOf(b.fare) < midOf(a.fare) ? b : a))
+  const fastest = others.reduce((a, b) => (midOf(b.minutes) < midOf(a.minutes) ? b : a))
+
+  if (midOf(cheapest.fare) < midOf(p.fare) && midOf(cheapest.minutes) - midOf(p.minutes) >= 10) {
+    const saving = taka(midOf(p.fare) - midOf(cheapest.fare), lang)
+    const slower = minutesDiff(midOf(cheapest.minutes) - midOf(p.minutes), lang)
+    return lang === 'bn'
+      ? `${head} ${cheapest.name.bn} প্রায় ${saving} সস্তা, তবে প্রায় ${slower} বেশি লাগে।`
+      : `${head} ${cheapest.name.en} is about ${saving} cheaper but takes about ${slower} longer.`
+  }
+  if (midOf(fastest.minutes) < midOf(p.minutes) - 10) {
+    const extra = taka(midOf(fastest.fare) - midOf(p.fare), lang)
+    const faster = minutesDiff(midOf(p.minutes) - midOf(fastest.minutes), lang)
+    const fastNote =
+      fastest.safety.level !== 'low'
+        ? lang === 'bn'
+          ? ', আর ঝুঁকিও বেশি'
+          : ', with more safety risk'
+        : ''
+    return lang === 'bn'
+      ? `${head} ${fastest.name.bn} প্রায় ${faster} দ্রুত, তবে প্রায় ${extra} বেশি খরচ${fastNote}।`
+      : `${head} ${fastest.name.en} is about ${faster} faster but costs about ${extra} more${fastNote}.`
   }
   return head
 }

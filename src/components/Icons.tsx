@@ -115,3 +115,69 @@ export function ModeIcon({ mode, ...p }: P & { mode: ModeId }) {
   if (mode === 'flight') return <PlaneIcon {...p} />
   return <BoatIcon {...p} />
 }
+
+export const WalkIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="13" cy="4.5" r="1.8" />
+    <path d="M10 21l2.2-6.5L15 17v4M12.2 14.5 13 9l-3 1.5-1.5 3M13 9l2 3 3 1" />
+  </svg>
+)
+
+export const RickshawIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="5.5" cy="17.5" r="3" />
+    <circle cx="18.5" cy="17.5" r="3" />
+    <path d="M5.5 17.5 9 10h6l3.5 7.5M9 10V6.5a4 4 0 0 1 8 0V10M12 17.5h3" />
+  </svg>
+)
+
+export const CngIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 16V9.5A5.5 5.5 0 0 1 9.5 4H14a6 6 0 0 1 6 6v6z" />
+    <path d="M4 11h16M11 4v12" />
+    <circle cx="7" cy="18.5" r="2" />
+    <circle cx="17" cy="18.5" r="2" />
+  </svg>
+)
+
+export const MotoIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="5" cy="16.5" r="3" />
+    <circle cx="19" cy="16.5" r="3" />
+    <path d="M5 16.5h4l3-5h4l3 5M14 6.5h2.5l1.5 5M9 11.5h4" />
+  </svg>
+)
+
+export const CarIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3.5 16.5V12l2-5h13l2 5v4.5z" />
+    <path d="M3.5 12h17" />
+    <circle cx="7.5" cy="16.5" r="2" />
+    <circle cx="16.5" cy="16.5" r="2" />
+  </svg>
+)
+
+export const SwapIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" />
+  </svg>
+)
+
+export function CityModeIcon({ mode, ...p }: P & { mode: 'walk' | 'rickshaw' | 'cng' | 'bike' | 'car' | 'bus' | 'metro' }) {
+  switch (mode) {
+    case 'walk':
+      return <WalkIcon {...p} />
+    case 'rickshaw':
+      return <RickshawIcon {...p} />
+    case 'cng':
+      return <CngIcon {...p} />
+    case 'bike':
+      return <MotoIcon {...p} />
+    case 'car':
+      return <CarIcon {...p} />
+    case 'bus':
+      return <BusIcon {...p} />
+    case 'metro':
+      return <TrainIcon {...p} />
+  }
+}
