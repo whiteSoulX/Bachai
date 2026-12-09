@@ -55,7 +55,7 @@ export default function About() {
         <PhoneIcon /> {t('emergency')}
       </a>
       <p className="soft small">
-        {c.code}: <a href="https://github.com/whiteSoulX/bachai">github.com/whiteSoulX/bachai</a>
+        {c.code}: <a href="https://github.com/whiteSoulX/Bachai">github.com/whiteSoulX/Bachai</a>
       </p>
     </article>
   )

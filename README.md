@@ -2,7 +2,7 @@
 
 **Compare, then choose.** Bachai answers two everyday questions in Bangladesh — *কিভাবে যাবো?* (how should I get there?) and *কী খাবো?* (what should I eat?) — by comparing real options on cost in taka, time, safety or health, and comfort, then recommending one and explaining why.
 
-**Live:** https://whitesoulx.github.io/bachai/
+**Live:** https://whitesoulx.github.io/Bachai/
 
 ## What it does (Phase 1)
 

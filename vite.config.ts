@@ -3,9 +3,11 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Served from https://whitesoulx.github.io/bachai/ on GitHub Pages.
+// Served from https://whitesoulx.github.io/Bachai/ on GitHub Pages.
+// A relative base ('./') works whatever the folder name or its letter case,
+// and HashRouter keeps every screen on index.html.
 export default defineConfig({
-  base: '/bachai/',
+  base: './',
   plugins: [
     react(),
     VitePWA({
@@ -19,8 +21,8 @@ export default defineConfig({
         theme_color: '#00664f',
         background_color: '#eef1ec',
         display: 'standalone',
-        start_url: '/bachai/',
-        scope: '/bachai/',
+        start_url: './',
+        scope: './',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
