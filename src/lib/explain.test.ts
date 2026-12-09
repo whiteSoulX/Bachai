@@ -19,6 +19,12 @@ describe('explainCity', () => {
     expect(text).not.toContain('fastest')
   })
 
+  it('calls it the best balance when it only ties with others on safety', () => {
+    const text = explainCity(rankCity(opts, 'balanced'), 'balanced', 'en')
+    expect(text).toContain('best balance')
+    expect(text).not.toContain('lowest safety concern')
+  })
+
   it('writes Bangla with Bangla digits', () => {
     const text = explainCity(rankCity(opts, 'balanced'), 'balanced', 'bn')
     expect(text).toMatch(/[০-৯]/)

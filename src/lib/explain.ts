@@ -26,15 +26,19 @@ const BALANCE_PHRASE = {
 }
 
 /**
- * Say "fastest" or "best value" only when the pick really is the best on that
- * factor; otherwise describe it as the best balance.
+ * Say "fastest" or "best value" only when the pick alone is the best on that
+ * factor; when it ties with others (several "low concern" options, say) or
+ * leads on nothing, describe it as the best balance.
  */
 function reasonPhrase(
-  factors: Record<TravelFactor, number>,
+  ranked: Scored<unknown, TravelFactor>[],
   weights: Record<TravelFactor, number>,
   lang: Lang,
 ): string {
-  const best = (Object.keys(factors) as TravelFactor[]).filter((f) => factors[f] >= 0.999)
+  const factors = ranked[0].factors
+  const uniqueBest = (f: TravelFactor) =>
+    factors[f] >= 0.999 && ranked.filter((r) => r.factors[f] >= 0.999).length === 1
+  const best = (Object.keys(factors) as TravelFactor[]).filter(uniqueBest)
   if (best.length === 0) return BALANCE_PHRASE[lang]
   const f = best.reduce((a, b) => ((weights[b] ?? 0) > (weights[a] ?? 0) ? b : a))
   return TRAVEL_PHRASE[f][lang]
@@ -55,7 +59,7 @@ export function explainTravel(
   const pick = ranked[0]
   const p = pick.item
   const name = p.name[lang]
-  const phrase = reasonPhrase(pick.factors, TRAVEL_PRESETS[preset], lang)
+  const phrase = reasonPhrase(ranked, TRAVEL_PRESETS[preset], lang)
   const head =
     lang === 'bn'
       ? `${name} ${phrase}: ${takaRange(p.fare, lang)}, দরজা থেকে দরজা ${hoursRange(p.hours, lang)}।`
@@ -135,7 +139,7 @@ export function explainCity(
   if (ranked.length === 0) return ''
   const pick = ranked[0]
   const p = pick.item
-  const phrase = reasonPhrase(pick.factors, CITY_PRESETS[preset], lang)
+  const phrase = reasonPhrase(ranked, CITY_PRESETS[preset], lang)
   const cost = p.fare[1] === 0 ? (lang === 'bn' ? 'বিনা খরচে' : 'free') : takaRange(p.fare, lang)
   const head =
     lang === 'bn'
