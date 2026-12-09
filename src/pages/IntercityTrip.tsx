@@ -14,12 +14,16 @@ import {
   ShareIcon,
   TrainIcon,
 } from '../components/Icons'
+import { ReportPrice } from '../components/ReportPrice'
 import { Ticket, WhyBars } from '../components/Ticket'
+import { communityRange, intercityKey } from '../lib/community'
+import { useCommunityPrices } from '../lib/useCommunity'
 import { explainTravel } from '../lib/explain'
 import { hoursRange, num, takaRange, useLang, type StringKey } from '../lib/i18n'
 import { useHidden, useRecent, useSaved } from '../lib/saved'
 import { shareLink } from '../lib/share'
 import {
+  estimateFare,
   rankTravel,
   travelOptions,
   type TimeOfDay,
@@ -48,6 +52,7 @@ export default function IntercityTrip() {
   const { push } = useRecent()
   const [toast, setToast] = useState('')
   const [month] = useState(() => new Date().getMonth())
+  const community = useCommunityPrices()
 
   const cityId = params.get('to') ?? ''
   const people = Math.min(6, Math.max(1, Number(params.get('people')) || 1))
@@ -71,7 +76,11 @@ export default function IntercityTrip() {
 
   const result = useMemo(() => {
     if (!city) return null
-    const all = travelOptions(city, people, time, month)
+    const all = travelOptions(city, people, time, month).map((o) => {
+      const price = community[intercityKey(city.id, o.mode)]
+      const real = communityRange(price, people)
+      return real ? { ...o, fare: real, source: 'community' as const, reports: price.reports } : o
+    })
     const visible = all.filter((o) => !hidden.includes(o.mode))
     const within = budget ? visible.filter((o) => o.fare[0] <= budget) : visible
     const over = budget ? visible.filter((o) => o.fare[0] > budget) : []
@@ -82,7 +91,7 @@ export default function IntercityTrip() {
       hiddenCount: all.length - visible.length,
       allOver: within.length === 0 && budget > 0,
     }
-  }, [city, people, time, preset, budget, hidden, month])
+  }, [city, people, time, preset, budget, hidden, month, community])
 
   const query = params.toString()
   useEffect(() => {
@@ -218,11 +227,21 @@ export default function IntercityTrip() {
                     <>
                       <span className="price">{takaRange(o.fare, lang)}</span>
                       <span className="stub-sub">{groupLabel}</span>
-                      <span className="stub-sub">{t('estimate')}</span>
+                      <span className="stub-sub">
+                        {o.source === 'community' ? `${num(o.reports ?? 0, lang)} ${t('fromReports')}` : t('estimate')}
+                      </span>
                     </>
                   }
                   actions={
                     <>
+                      <ReportPrice
+                        itemKey={intercityKey(city.id, o.mode)}
+                        kind="intercity"
+                        itemName={{ en: `${o.name.en}: Dhaka to ${city.name.en}`, bn: `${o.name.bn}: ঢাকা থেকে ${city.name.bn}` }}
+                        unit="person"
+                        expected={estimateFare(o.mode, city.roadKm)}
+                        onDone={flash}
+                      />
                       <button
                         type="button"
                         className="textbtn"

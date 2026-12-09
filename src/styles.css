@@ -1272,3 +1272,124 @@ select {
 .leg-metro span {
   font-weight: 600;
 }
+
+/* ---------- Reports and location ---------- */
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 6px;
+}
+
+.field-head .field-label {
+  white-space: nowrap;
+}
+
+.locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 2px;
+  margin-bottom: 4px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.locate svg {
+  width: 16px;
+  height: 16px;
+}
+
+.locate:disabled {
+  color: var(--muted);
+}
+
+/* The report form opens as a bottom sheet on phones. */
+.sheet {
+  width: min(560px, 100%);
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.sheet::backdrop {
+  background: rgba(10, 12, 24, 0.55);
+}
+
+.sheet h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  margin: 0 0 2px;
+}
+
+.sheet-item {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.input-big {
+  font-size: 24px;
+  font-weight: 600;
+  min-height: 56px;
+}
+
+.sheet-warn {
+  margin: 8px 0 0;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.my-reports {
+  margin-top: 26px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--green-tint);
+}
+
+.my-reports h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.my-reports p {
+  margin: 0;
+}
+
+.my-reports-count {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.big-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--green);
+  line-height: 1;
+}

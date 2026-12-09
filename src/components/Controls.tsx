@@ -47,12 +47,26 @@ export function ToggleChip({ checked, onChange, children }: ToggleChipProps) {
   )
 }
 
-export function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
+export function Field({
+  label,
+  htmlFor,
+  action,
+  children,
+}: {
+  label: string
+  htmlFor: string
+  /** A small button beside the label, such as "Use my location". */
+  action?: ReactNode
+  children: ReactNode
+}) {
   return (
     <div className="field">
-      <label className="field-label" htmlFor={htmlFor}>
-        {label}
-      </label>
+      <div className="field-head">
+        <label className="field-label" htmlFor={htmlFor}>
+          {label}
+        </label>
+        {action}
+      </div>
       {children}
     </div>
   )

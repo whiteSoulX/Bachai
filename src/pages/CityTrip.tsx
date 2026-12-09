@@ -3,7 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 import { AREAS, findArea } from '../data/dhaka'
 import { Field, Segmented, Stepper } from '../components/Controls'
 import { BookmarkIcon, CityModeIcon, HideIcon, PhoneIcon, PinIcon, ShareIcon, SwapIcon } from '../components/Icons'
+import { LocateButton } from '../components/LocateButton'
+import { ReportPrice } from '../components/ReportPrice'
 import { Ticket, WhyBars } from '../components/Ticket'
+import { cityKey, communityRange, lookupCity } from '../lib/community'
+import { useCommunityPrices } from '../lib/useCommunity'
 import { cityOptions, rankCity, timeBandForHour, type CityOption, type Leg, type TimeBand } from '../lib/city'
 import { explainCity } from '../lib/explain'
 import { minutesRange, num, taka, takaRange, useLang, type Lang, type StringKey } from '../lib/i18n'
@@ -76,6 +80,7 @@ export default function CityTrip() {
   const [homeArea, setHomeArea] = useStored('bachai.cityFrom', 'mohammadpur')
   const [toast, setToast] = useState('')
   const [defaultBand] = useState(() => timeBandForHour(new Date().getHours()))
+  const community = useCommunityPrices()
 
   const from = findArea(params.get('from')) ?? findArea(homeArea) ?? AREAS[0]
   const dest = findArea(params.get('dest'))
@@ -99,10 +104,18 @@ export default function CityTrip() {
 
   const result = useMemo(() => {
     if (!dest || dest.id === from.id) return null
-    const all = cityOptions(from, dest, band, people)
-    const visible = all.filter((o) => !hidden.includes(o.id))
-    return { ranked: rankCity(visible, preset), hiddenCount: all.length - visible.length }
-  }, [from, dest, band, people, preset, hidden])
+    const all = cityOptions(from, dest, band, people).map((o) => {
+      // Units: vehicles for rickshaw, CNG, bike and car; people for bus, Metro and walking.
+      const units = o.vehicles ?? people
+      const estimate: [number, number] = [Math.round(o.fare[0] / units), Math.round(o.fare[1] / units)]
+      const real = communityRange(lookupCity(community, from.id, dest.id, o.id), units)
+      const reports = lookupCity(community, from.id, dest.id, o.id)?.reports
+      return { option: real ? { ...o, fare: real, source: 'community' as const, reports } : o, estimate }
+    })
+    const estimates = Object.fromEntries(all.map((x) => [x.option.id, x.estimate]))
+    const visible = all.map((x) => x.option).filter((o) => !hidden.includes(o.id))
+    return { ranked: rankCity(visible, preset), hiddenCount: all.length - visible.length, estimates }
+  }, [from, dest, band, people, preset, hidden, community])
 
   const query = params.toString()
   useEffect(() => {
@@ -140,7 +153,11 @@ export default function CityTrip() {
     <>
       <form className="panel panel-compact" onSubmit={(e) => e.preventDefault()}>
         <div className="fromto">
-          <Field label={t('from')} htmlFor="city-from">
+          <Field
+            label={t('from')}
+            htmlFor="city-from"
+            action={<LocateButton onArea={(a) => update({ from: a.id })} onMessage={flash} />}
+          >
             <select id="city-from" className="input" value={from.id} onChange={(e) => update({ from: e.target.value })}>
               {areaOptions}
             </select>
@@ -211,11 +228,24 @@ export default function CityTrip() {
                     <>
                       <span className="price">{o.fare[1] === 0 ? (lang === 'bn' ? 'বিনা খরচে' : 'Free') : takaRange(o.fare, lang)}</span>
                       <span className="stub-sub">{people > 1 ? `${t('forGroup')}, ${num(people, lang)} ${t('peopleCount')}` : t('perPerson')}</span>
-                      <span className="stub-sub">{t('estimate')}</span>
+                      <span className="stub-sub">
+                        {o.source === 'community' ? `${num(o.reports ?? 0, lang)} ${t('fromReports')}` : t('estimate')}
+                      </span>
                     </>
                   }
                   actions={
                     <>
+                      <ReportPrice
+                        itemKey={cityKey(from.id, dest.id, o.id)}
+                        kind="city"
+                        itemName={{
+                          en: `${o.name.en}: ${from.name.en} to ${dest.name.en}`,
+                          bn: `${o.name.bn}: ${from.name.bn} থেকে ${dest.name.bn}`,
+                        }}
+                        unit={o.vehicles ? 'ride' : 'person'}
+                        expected={result.estimates[o.id]}
+                        onDone={flash}
+                      />
                       <button
                         type="button"
                         className="textbtn"

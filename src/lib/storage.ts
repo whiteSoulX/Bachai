@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 // Storage can be unavailable (private mode, some in-app browsers), so every
 // read and write is wrapped and falls back to the default value.
 
-function read<T>(key: string, fallback: T): T {
+export function readStored<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key)
     return raw === null ? fallback : (JSON.parse(raw) as T)
@@ -13,7 +13,7 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-function write<T>(key: string, value: T): void {
+export function writeStored<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value))
   } catch {
@@ -23,11 +23,11 @@ function write<T>(key: string, value: T): void {
 
 /** useState that persists to localStorage and stays in sync across tabs. */
 export function useStored<T>(key: string, fallback: T): [T, (v: T | ((prev: T) => T)) => void] {
-  const [value, setValue] = useState<T>(() => read(key, fallback))
+  const [value, setValue] = useState<T>(() => readStored(key, fallback))
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === key) setValue(read(key, fallback))
+      if (e.key === key) setValue(readStored(key, fallback))
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -39,7 +39,7 @@ export function useStored<T>(key: string, fallback: T): [T, (v: T | ((prev: T) =
     (v: T | ((prev: T) => T)) => {
       setValue((prev) => {
         const next = typeof v === 'function' ? (v as (p: T) => T)(prev) : v
-        write(key, next)
+        writeStored(key, next)
         return next
       })
     },

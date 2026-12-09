@@ -3,7 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 import { AREAS, DISHES, findArea, type Meal } from '../data/dishes'
 import { Field, Segmented, ToggleChip } from '../components/Controls'
 import { BookmarkIcon, HideIcon, PinIcon, ShareIcon } from '../components/Icons'
+import { LocateButton } from '../components/LocateButton'
+import { ReportPrice } from '../components/ReportPrice'
 import { Ticket, WhyBars } from '../components/Ticket'
+import { communityRange, dishKey } from '../lib/community'
+import { useCommunityPrices } from '../lib/useCommunity'
 import { explainFood } from '../lib/explain'
 import {
   candidateDishes,
@@ -32,6 +36,7 @@ export default function Food() {
   const [lastArea, setLastArea] = useStored('bachai.lastArea', 'dhanmondi')
   const [toast, setToast] = useState('')
   const [hour] = useState(() => new Date().getHours())
+  const community = useCommunityPrices()
 
   const area = findArea(params.get('area')) ?? findArea(lastArea) ?? AREAS[0]
   const mealParam = params.get('meal') as Meal | null
@@ -61,7 +66,12 @@ export default function Food() {
   }
 
   const result = useMemo(() => {
-    const all = candidateDishes(DISHES, meal, prefs, [])
+    const withCommunity = DISHES.map((d) => {
+      const price = community[dishKey(d.id)]
+      const real = communityRange(price, 1)
+      return real ? { ...d, price: real, source: 'community' as const, reports: price.reports } : d
+    })
+    const all = candidateDishes(withCommunity, meal, prefs, [])
     const visible = all.filter((d) => !hidden.includes(d.id))
     const within = visible.filter((d) => d.price[0] <= budget)
     const over = visible.filter((d) => d.price[0] > budget)
@@ -72,7 +82,7 @@ export default function Food() {
     }
     // prefs is derived from the URL string, so its parts are the real dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meal, preset, budget, prefsKey, hidden])
+  }, [meal, preset, budget, prefsKey, hidden, community])
 
   const query = params.toString()
   useEffect(() => {
@@ -106,7 +116,11 @@ export default function Food() {
 
       <form className="panel panel-compact" onSubmit={(e) => e.preventDefault()}>
         <div className="row-stack">
-          <Field label={t('area')} htmlFor="area">
+          <Field
+            label={t('area')}
+            htmlFor="area"
+            action={<LocateButton onArea={(a) => update('area', a.id)} onMessage={flash} />}
+          >
             <select id="area" className="input" value={area.id} onChange={(e) => update('area', e.target.value)}>
               {AREAS.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -189,7 +203,9 @@ export default function Food() {
                   <>
                     <span className="price">{takaRange(o.dish.price, lang)}</span>
                     <span className="stub-sub">{t('perPerson')}</span>
-                    <span className="stub-sub">{t('estimate')}</span>
+                    <span className="stub-sub">
+                      {o.dish.source === 'community' ? `${num(o.dish.reports ?? 0, lang)} ${t('fromReports')}` : t('estimate')}
+                    </span>
                   </>
                 }
                 actions={
@@ -197,6 +213,14 @@ export default function Food() {
                     <a className="textbtn" href={mapsSearchUrl(o.dish.query, area.name.en)} target="_blank" rel="noreferrer">
                       <PinIcon /> {t('findNearby')}
                     </a>
+                    <ReportPrice
+                      itemKey={dishKey(o.dish.id)}
+                      kind="dish"
+                      itemName={o.dish.name}
+                      unit="dish"
+                      expected={DISHES.find((d) => d.id === o.dish.id)?.price ?? o.dish.price}
+                      onDone={flash}
+                    />
                     <button
                       type="button"
                       className="textbtn"

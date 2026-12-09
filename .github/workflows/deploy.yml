@@ -24,6 +24,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Public values, set under Settings > Secrets and variables > Actions > Variables.
+          # Without them the app still works; price reports wait on the phone.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - name: Publish dist/ to the gh-pages branch
         run: |
           cd dist

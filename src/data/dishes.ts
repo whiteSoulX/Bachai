@@ -39,7 +39,9 @@ export interface Dish {
   tags: Tag[]
   /** Search words for "Find nearby" on Google Maps. */
   query: string
-  source: 'estimate' | 'checked'
+  source: 'estimate' | 'checked' | 'community'
+  /** Approved community reports behind the price, when source is 'community'. */
+  reports?: number
 }
 
 const d = (

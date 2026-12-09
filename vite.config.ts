@@ -31,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The share-preview image is for link previews, not for offline use.
+        globIgnores: ['og.png'],
       },
     }),
   ],

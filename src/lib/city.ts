@@ -212,7 +212,9 @@ export interface CityOption {
   meterFare?: number
   note?: Text
   legs?: Leg[]
-  source: 'estimate'
+  source: 'estimate' | 'community'
+  /** Approved community reports behind the fare, when source is 'community'. */
+  reports?: number
 }
 
 /** Walk for short hops, rickshaw for medium, CNG beyond. */
@@ -220,6 +222,24 @@ function legModeFor(km: number): Exclude<CityMode, 'metro' | 'bike' | 'car' | 'b
   if (km <= 1) return 'walk'
   if (km <= 3.5) return 'rickshaw'
   return 'cng'
+}
+
+/** The listed area closest to a point, or null when it is more than `maxKm` away in a straight line. */
+export function nearestArea(
+  areas: Area[],
+  p: { lat: number; lon: number },
+  maxKm = 6,
+): Area | null {
+  let best: Area | null = null
+  let bestKm = Infinity
+  for (const a of areas) {
+    const d = haversineKm(p, a)
+    if (d < bestKm) {
+      best = a
+      bestKm = d
+    }
+  }
+  return bestKm <= maxKm ? best : null
 }
 
 export function nearestStation(p: { lat: number; lon: number }): { station: Station; km: number } {

@@ -16,7 +16,9 @@ const COPY = {
     safetyTitle: 'Safety notes',
     safety: 'Safety notes describe the trip: time of day, season and mode. Bachai never labels an area or a group of people as dangerous.',
     privacyTitle: 'Your data',
-    privacy: 'Saved items, hidden items and your language stay in this browser. Bachai has no account and sends nothing about you anywhere.',
+    privacy: 'Saved items, hidden items and your language stay in this browser. Bachai has no account. When you report a price, it sends only the item, the price, your app language and a random code made on this phone (used to stop spam). "Use my location" works on the phone; your position is never stored or sent.',
+    communityTitle: 'Prices from people',
+    community: 'Reports are checked by a person before they count. Once an item has at least three approved reports from the last 120 days, Bachai shows the middle half of those prices and marks them as reports instead of an estimate.',
     code: 'Source code',
   },
   bn: {
@@ -33,7 +35,9 @@ const COPY = {
     safetyTitle: 'নিরাপত্তা তথ্য',
     safety: 'নিরাপত্তা তথ্য যাত্রা নিয়ে: সময়, ঋতু ও যানবাহন। বাছাই কখনো কোনো এলাকা বা মানুষের দলকে বিপজ্জনক বলে না।',
     privacyTitle: 'আপনার তথ্য',
-    privacy: 'সেভ করা ও লুকানো জিনিস এবং ভাষা এই ব্রাউজারেই থাকে। বাছাইয়ে কোনো অ্যাকাউন্ট নেই এবং আপনার কোনো তথ্য কোথাও পাঠানো হয় না।',
+    privacy: 'সেভ করা ও লুকানো জিনিস এবং ভাষা এই ব্রাউজারেই থাকে। বাছাইয়ে কোনো অ্যাকাউন্ট নেই। দাম জানালে শুধু বিষয়টি, দাম, অ্যাপের ভাষা আর এই ফোনে তৈরি একটি এলোমেলো কোড (স্প্যাম ঠেকাতে) পাঠানো হয়। "আমার অবস্থান" ফোনেই কাজ করে; আপনার অবস্থান কখনো রাখা বা পাঠানো হয় না।',
+    communityTitle: 'মানুষের জানানো দাম',
+    community: 'প্রতিটি রিপোর্ট গণনায় আসার আগে একজন মানুষ যাচাই করেন। কোনো বিষয়ে গত ১২০ দিনে অন্তত তিনটি অনুমোদিত রিপোর্ট হলে, বাছাই সেই দামগুলোর মাঝের অংশ দেখায় এবং আনুমানিকের বদলে রিপোর্ট হিসেবে চিহ্নিত করে।',
     code: 'সোর্স কোড',
   },
 }
@@ -55,6 +59,8 @@ export default function About() {
       <p>{c.health}</p>
       <h2>{c.safetyTitle}</h2>
       <p>{c.safety}</p>
+      <h2>{c.communityTitle}</h2>
+      <p>{c.community}</p>
       <h2>{c.privacyTitle}</h2>
       <p>{c.privacy}</p>
       <a className="emergency" href="tel:999">

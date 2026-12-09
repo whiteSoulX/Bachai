@@ -151,7 +151,9 @@ export interface TravelOption {
   comfort: number
   safety: SafetyInfo
   note?: Text
-  source: 'estimate' | 'checked'
+  source: 'estimate' | 'checked' | 'community'
+  /** Approved community reports behind the fare, when source is 'community'. */
+  reports?: number
 }
 
 /** Every realistic way to reach `city` from Dhaka. */

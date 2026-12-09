@@ -23,6 +23,24 @@ Each option gets a 0–1 score on every factor, compared with the options on scr
 
 The weighted sum ranks them; weights come from the chosen priority (`src/lib/travel.ts`, `src/lib/food.ts`). The ranking is plain arithmetic in `src/lib/scoring.ts`, so the same search always gives the same answer, and every rule has a unit test.
 
+## Prices from people (Phase 2)
+
+Every trip and dish has a **Report price** button. Reports go to a free Supabase database, wait for a person to approve them, and once an item has at least 3 approved reports from the last 120 days, the app shows the middle half of those prices (25th to 75th percentile) instead of the estimate, and ranks with them.
+
+The browser can only add pending reports and read the approved summary; raw reports and the random device codes stay private. Without a connected database, reports wait on the phone and are sent later.
+
+### Connect the database (once, about 5 minutes)
+
+1. Sign in at [supabase.com](https://supabase.com) (you can use your GitHub account) and create a **New project** named `bachai`. Pick the **Mumbai** or **Singapore** region and the free plan.
+2. Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql), and press **Run**.
+3. Open **Project Settings > API Keys** and copy the **Project URL** and the **publishable key** (`sb_publishable_...`). Never copy the secret key anywhere.
+4. In this GitHub repo, open **Settings > Secrets and variables > Actions > Variables** and add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` with those values.
+5. Re-run the latest **Test and deploy** workflow (Actions tab). Reports now go to the database.
+
+### Approving reports
+
+In Supabase, open **Table Editor > price_reports**, check the pending rows, and change `status` to `approved` or `rejected`. The SQL at the end of `schema.sql` does the same in bulk. Free projects pause after a week with no activity, so open the dashboard at least weekly while the app is new.
+
 ## Run it locally
 
 ```bash
@@ -60,6 +78,6 @@ Every push to `main` runs the tests, builds the site and publishes `dist/` to th
 
 ## Privacy
 
-Bachai has no account and no backend in Phase 1. Saved items, hidden items and your language stay in your browser's local storage.
+Bachai has no account. Saved items, hidden items and your language stay in your browser's local storage. A price report sends only the item, the price, the app language and a random code made on the phone for spam limits. "Use my location" runs on the phone; the position is never stored or sent.
 
 Built by [Prisom Halder](https://github.com/whiteSoulX).
